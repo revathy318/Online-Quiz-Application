@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizMaster - Redefining Learning</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #eef2ff;
+            --primary-hover: #4338ca;
+            --bg: #f8fafc;
+            --white: #ffffff;
+            --text-main: #1e1b4b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- Global Components --- */
+        .btn {
+            padding: 0.8rem 1.6rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            justify-content: center;
+        }
+
+        .btn-primary { background: var(--primary); color: var(--white); }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary-light); }
+        .btn-ghost { background: transparent; color: var(--text-muted); }
+        .btn-ghost:hover { color: var(--primary); background: var(--primary-light); }
+
+        .card {
+            background: var(--white);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .badge {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .badge-easy { background: #dcfce7; color: #065f46; }
+        .badge-medium { background: #fef9c3; color: #854d0e; }
+        .badge-hard { background: #fee2e2; color: #991b1b; }
+
+        /* --- Navigation --- */
+        nav {
+            background: var(--white);
+            padding: 0.8rem 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+
+        .nav-right { display: flex; align-items: center; gap: 1.2rem; }
+
+        .user-profile-nav {
+            display: none; /* Toggle with JS */
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 12px;
+            transition: background 0.3s;
+        }
+        .user-profile-nav:hover { background: #f1f5f9; }
+        .user-profile-nav img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary-light); }
+
+        /* --- Views Management --- */
+        .screen {
+            display: none;
+            padding: 3rem 6%;
+            animation: fadeIn 0.4s ease;
+        }
+        .screen.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Screens Styles --- */
+        /* 1. Landing */
+        .hero { display: flex; align-items: center; justify-content: space-between; padding: 4rem 0; gap: 4rem; }
+        .hero-content { flex: 1.2; }
+        .hero-content h1 { font-size: 4rem; line-height: 1.1; margin-bottom: 1.5rem; color: #1e1b4b; font-weight: 800; }
+        .hero-content h1 span { color: var(--primary); }
+        .hero-content p { color: var(--text-muted); font-size: 1.2rem; margin-bottom: 2.5rem; max-width: 550px; line-height: 1.6; }
+        .hero-image { flex: 0.8; text-align: right; }
+        .hero-image img { max-width: 100%; border-radius: 30px; box-shadow: var(--shadow); }
+
+        .l-stats { display: flex; gap: 4rem; margin-top: 5rem; }
+        .l-stat-item h3 { font-size: 2.2rem; color: var(--primary); margin-bottom: 5px; font-weight: 800; }
+        .l-stat-item p { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; }
+
+        /* 2 & 3. Auth */
+        .auth-container {
+            max-width: 1050px;
+            margin: 1rem auto;
+            background: var(--white);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            min-height: 650px;
+        }
+        .auth-form-area { padding: 4rem; }
+        .auth-visual-area { background: #f0f7ff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem; text-align: center; }
+        .auth-visual-area img { max-width: 90%; margin-bottom: 2rem; }
+
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.6rem; font-weight: 700; font-size: 0.9rem; color: var(--text-main); }
+        .form-group input {
+            width: 100%; padding: 1.1rem; border: 1.5px solid var(--border); border-radius: 14px;
+            outline: none; transition: 0.3s; font-size: 1rem;
+        }
+        .form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1); }
+
+        /* 4. Dashboard */
+        .dash-layout { display: grid; grid-template-columns: 280px 1fr; gap: 2.5rem; }
+        .sidebar { background: var(--white); border-radius: 24px; padding: 2rem 1.5rem; height: fit-content; box-shadow: var(--shadow); }
+        .sidebar-menu { list-style: none; }
+        .sidebar-menu li {
+            padding: 1rem 1.2rem; margin-bottom: 0.6rem; border-radius: 14px; cursor: pointer; color: var(--text-muted);
+            display: flex; align-items: center; gap: 15px; font-weight: 600; transition: 0.2s;
+        }
+        .sidebar-menu li.active, .sidebar-menu li:hover { background: var(--primary-light); color: var(--primary); }
+
+        .dash-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 3rem; }
+        .dash-stat-card { background: var(--white); padding: 1.8rem; border-radius: 24px; text-align: center; box-shadow: var(--shadow); border: 1px solid var(--border); }
+        .dash-stat-card h2 { font-size: 2.2rem; margin-bottom: 5px; font-weight: 800; }
+        .dash-stat-card p { color: var(--text-muted); font-size: 0.85rem; font-weight: 700; }
+
+        .learning-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .learning-card { border: 1.5px solid var(--border); border-radius: 20px; padding: 1.8rem; transition: 0.3s; }
+        .learning-card:hover { border-color: var(--primary); background: var(--white); box-shadow: var(--shadow); }
+
+        /* 5. Categories */
+        .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2rem; }
+        .cat-item {
+            background: var(--white); padding: 3.5rem 2rem; border-radius: 28px; text-align: center;
+            box-shadow: var(--shadow); cursor: pointer; transition: 0.3s; border: 2px solid transparent;
+        }
+        .cat-item:hover { transform: translateY(-10px); border-color: var(--primary); }
+        .cat-item i { font-size: 3.5rem; margin-bottom: 2rem; color: var(--primary); }
+        .cat-item h3 { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+
+        /* 6. Listing */
+        .q-list-item {
+            background: var(--white); padding: 1.5rem 2.5rem; border-radius: 20px; margin-bottom: 1.2rem;
+            display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow);
+            border: 1px solid transparent; transition: 0.3s;
+        }
+        .q-list-item:hover { border-color: var(--primary-light); transform: scale(1.01); }
+
+        /* 8. Quiz UI */
+        .quiz-card { max-width: 900px; margin: 0 auto; background: var(--white); border-radius: 32px; padding: 4rem; box-shadow: var(--shadow); }
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+        .timer { background: #f0f0ff; color: var(--primary); padding: 0.8rem 1.5rem; border-radius: 50px; font-weight: 800; display: flex; align-items: center; gap: 10px; font-size: 1.1rem; }
+
+        .q-text { font-size: 1.8rem; font-weight: 800; margin-bottom: 3rem; line-height: 1.3; color: #1e1b4b; }
+        .options-container { display: grid; gap: 1.2rem; }
+        .opt-box {
+            padding: 1.5rem 2rem; border: 2px solid var(--border); border-radius: 18px; cursor: pointer;
+            display: flex; align-items: center; gap: 20px; transition: 0.2s; font-weight: 600; font-size: 1.1rem;
+        }
+        .opt-box:hover { border-color: var(--primary); background: #f8faff; }
+        .opt-box.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+        .opt-box input { width: 24px; height: 22px; accent-color: var(--primary); }
+
+        /* 9. Result Screen */
+        .res-container { text-align: center; max-width: 700px; margin: 0 auto; background: var(--white); padding: 5rem 3rem; border-radius: 40px; box-shadow: var(--shadow); }
+        .score-circle {
+            width: 220px; height: 220px; border-radius: 50%; border: 18px solid #f0f0ff; margin: 3rem auto;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative;
+        }
+        .score-circle::after {
+            content: ''; position: absolute; top: -18px; left: -18px; right: -18px; bottom: -18px; border-radius: 50%;
+            border: 18px solid var(--primary); border-bottom-color: transparent; border-left-color: transparent; transform: rotate(-45deg);
+        }
+        .score-circle h2 { font-size: 4rem; color: var(--primary); font-weight: 800; }
+        .score-circle p { font-weight: 700; color: var(--text-muted); }
+
+        .res-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 3.5rem 0; }
+        .res-stat { background: var(--bg); padding: 1.5rem; border-radius: 20px; }
+        .res-stat span { display: block; font-weight: 800; font-size: 1.8rem; color: var(--text-main); margin-bottom: 4px; }
+        .res-stat label { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; font-weight: 800; letter-spacing: 1px; }
+
+        /* 10. Leaderboard */
+        .l-card { background: var(--white); border-radius: 28px; overflow: hidden; box-shadow: var(--shadow); }
+        .l-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .l-table th { background: #f8fafc; padding: 1.5rem 2rem; color: var(--text-muted); font-size: 1rem; font-weight: 700; border-bottom: 2px solid var(--border); }
+        .l-table td { padding: 1.5rem 2rem; border-bottom: 1px solid var(--border); font-size: 1.05rem; }
+        .u-cell { display: flex; align-items: center; gap: 18px; font-weight: 700; }
+        .u-cell img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary-light); }
+
+        /* Utility */
+        .hidden { display: none !important; }
+        .mb-1 { margin-bottom: 1rem; }
+        .mb-3 { margin-bottom: 3rem; }
+        .text-center { text-align: center; }
+
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="#" class="logo" onclick="showView('landing')">
+        <i class="fas fa-graduation-cap"></i> QuizMaster
+    </a>
+    <ul class="nav-links">
+        <li><a href="#" id="n-landing" class="active" onclick="showView('landing')">Home</a></li>
+        <li><a href="#" id="n-categories" onclick="showView('categories')">Quizzes</a></li>
+        <li><a href="#" id="n-leaderboard" onclick="showView('leaderboard')">Leaderboard</a></li>
+        <li><a>Contact</a></li>
+    </ul>
+    <div class="nav-right">
+        <div id="auth-nav">
+            <button class="btn btn-ghost" onclick="showView('login')">Login</button>
+            <button class="btn btn-primary" onclick="showView('signup')">Sign Up</button>
+        </div>
+        <div id="user-nav" class="user-profile-nav" onclick="showView('dashboard')">
+            <div style="text-align: right;">
+                <p style="font-weight: 800; font-size: 0.9rem; line-height: 1;">John Doe</p>
+                <small style="color: var(--text-muted); font-weight: 600;">Gold Member</small>
+            </div>
+            <img src="https://i.pravatar.cc/150?u=john" alt="User">
+        </div>
+    </div>
+</nav>
+
+<!-- Screen 1: Landing -->
+<section id="view-landing" class="screen active">
+    <div class="hero">
+        <div class="hero-content">
+            <h1>Test Your Knowledge<br><span>With Online Quizzes</span></h1>
+            <p>Join over 10,000 active learners and challenge yourself with curated quizzes across dozens of categories. Redefine your learning experience today.</p>
+            <div style="display: flex; gap: 1.5rem;">
+                <button class="btn btn-primary" style="padding: 1.1rem 2.8rem; font-size: 1.1rem;" onclick="showView('categories')">Take a Quiz</button>
+                <button class="btn btn-outline" style="padding: 1.1rem 2.8rem; font-size: 1.1rem;" onclick="showView('categories')">View Categories</button>
+            </div>
+            <div class="l-stats">
+                <div class="l-stat-item"><h3>10,000+</h3><p>Learners</p></div>
+                <div class="l-stat-item"><h3>500+</h3><p>Quizzes</p></div>
+                <div class="l-stat-item"><h3>25+</h3><p>Categories</p></div>
+                <div class="l-stat-item"><h3>Top</h3><p>Leaderboard</p></div>
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="https://img.freepik.com/free-vector/learning-concept-illustration_114360-1103.jpg" alt="Hero">
+        </div>
+    </div>
+</section>
+
+<!-- Screen 2: Sign Up -->
+<section id="view-signup" class="screen">
+    <div class="auth-container">
+        <div class="auth-form-area">
+            <h2 style="font-size: 2.2rem; margin-bottom: 0.8rem; font-weight: 800;">Create Account</h2>
+            <p style="color: var(--text-muted); margin-bottom: 3.5rem;">Join our community of over 10,000 learners.</p>
+            <div class="form-group"><label>Full Name</label><input type="text" placeholder="Enter your full name"></div>
+            <div class="form-group"><label>Email Address</label><input type="email" placeholder="name@example.com"></div>
+            <div class="form-group"><label>Password</label><input type="password" placeholder="Create a strong password"></div>
+            <div class="form-group"><label>Confirm Password</label><input type="password" placeholder="Repeat your password"></div>
+            <button class="btn btn-primary" style="width: 100%; margin-top: 1rem; padding: 1.1rem;" onclick="mockLogin()">Sign Up</button>
+            <p style="text-align: center; margin-top: 2rem; font-size: 0.95rem; font-weight: 500;">Already have an account? <a href="#" onclick="showView('login')" style="color: var(--primary); text-decoration: none; font-weight: 800;">Login</a></p>
+        </div>
+        <div class="auth-visual-area">
+            <img src="https://img.freepik.com/free-vector/sign-up-concept-illustration_114360-7885.jpg">
+            <h3 style="color: var(--primary); margin-bottom: 10px;">Personalized Learning</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 300px;">Track your progress and get recommendations based on your performance.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Screen 3: Login -->
+<section id="view-login" class="screen">
+    <div class="auth-container">
+        <div class="auth-form-area">
+            <h2 style="font-size: 2.2rem; margin-bottom: 0.8rem; font-weight: 800;">Welcome Back!</h2>
+            <p style="color: var(--text-muted); margin-bottom: 3.5rem;">Please enter your details to login.</p>
+            <div class="form-group"><label>Email Address</label><input type="email" placeholder="name@example.com"></div>
+            <div class="form-group"><label>Password</label><input type="password" placeholder="Enter your password"></div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <label style="font-size: 0.9rem; display: flex; align-items: center; gap: 8px; font-weight: 600;"><input type="checkbox"> Remember me</label>
+                <a href="#" style="color: var(--primary); font-size: 0.9rem; text-decoration: none; font-weight: 800;">Forgot password?</a>
+            </div>
+            <button class="btn btn-primary" style="width: 100%; padding: 1.1rem;" onclick="mockLogin()">Login</button>
+            <p style="text-align: center; margin-top: 2.5rem; font-size: 0.95rem; font-weight: 500;">New to QuizMaster? <a href="#" onclick="showView('signup')" style="color: var(--primary); text-decoration: none; font-weight: 800;">Create Account</a></p>
+        </div>
+        <div class="auth-visual-area">
+            <img src="https://img.freepik.com/free-vector/login-concept-illustration_114360-739.jpg">
+            <h3 style="color: var(--primary); margin-bottom: 10px;">Safety First</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 300px;">Your data is always secure and private with our encrypted servers.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Screen 4: Dashboard -->
+<section id="view-dashboard" class="screen">
+    <div class="dash-layout">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li class="active"><i class="fas fa-th-large"></i> Dashboard</li>
+                <li><i class="fas fa-book-open"></i> My Courses</li>
+                <li><i class="fas fa-history"></i> Attempted Quizzes</li>
+                <li><i class="fas fa-bookmark"></i> Bookmarks</li>
+                <li><i class="fas fa-user-circle"></i> Profile</li>
+                <li><i class="fas fa-cog"></i> Settings</li>
+                <li style="margin-top: 5rem; color: var(--danger);" onclick="mockLogout()"><i class="fas fa-sign-out-alt"></i> Logout</li>
+            </ul>
+        </aside>
+        <main class="dash-main">
+            <div style="margin-bottom: 2.5rem;">
+                <h2 style="font-size: 2rem; font-weight: 800;">Welcome back, John!</h2>
+                <p style="color: var(--text-muted); font-weight: 600;">Let's see what you can achieve today.</p>
+            </div>
+
+            <div class="dash-stats">
+                <div class="dash-stat-card"><h2>12</h2><p>Quizzes Attempted</p></div>
+                <div class="dash-stat-card"><h2>8</h2><p>Quizzes Completed</p></div>
+                <div class="dash-stat-card"><h2>85%</h2><p>Avg. Score</p></div>
+                <div class="dash-stat-card"><h2>1200</h2><p>Total Points</p></div>
+            </div>
+
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.25rem; font-weight: 800; margin: 0;">Continue Learning</h3>
+                    <a href="#" style="color: var(--primary); font-weight: 800; text-decoration: none; font-size: 0.9rem;">View All Progress</a>
+                </div>
+                <div class="learning-grid">
+                    <div class="learning-card">
+                        <i class="fas fa-globe-americas" style="color: var(--primary); font-size: 2.2rem; margin-bottom: 1.5rem;"></i>
+                        <h4 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 8px;">General Knowledge Quiz</h4>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem; font-weight: 500;">Question 5 of 15 • 33% Completed</p>
+                        <button class="btn btn-primary" style="width: 100%;" onclick="startQuiz('General Knowledge')">Resume Quiz</button>
+                    </div>
+                    <div class="learning-card">
+                        <i class="fas fa-flask" style="color: var(--success); font-size: 2.2rem; margin-bottom: 1.5rem;"></i>
+                        <h4 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 8px;">Science & Tech Quiz</h4>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem; font-weight: 500;">Question 1 of 12 • 0% Completed</p>
+                        <button class="btn btn-outline" style="width: 100%;">Start Quiz</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</section>
+
+<!-- Screen 5: Categories -->
+<section id="view-categories" class="screen">
+    <div style="text-align: center; margin-bottom: 4.5rem;">
+        <h2 style="font-size: 3rem; font-weight: 800; margin-bottom: 1rem;">Explore Categories</h2>
+        <p style="color: var(--text-muted); font-size: 1.2rem; font-weight: 500;">Choose a topic and start testing your limits</p>
+    </div>
+    <div class="cat-grid">
+        <div class="cat-item" onclick="showQuizList('General Knowledge')">
+            <i class="fas fa-globe-americas"></i>
+            <h3>General Knowledge</h3>
+            <p style="color: var(--text-muted); font-weight: 600;">150 Quizzes</p>
+        </div>
+        <div class="cat-item" onclick="showQuizList('Science')">
+            <i class="fas fa-flask" style="color: var(--success);"></i>
+            <h3>Science</h3>
+            <p style="color: var(--text-muted); font-weight: 600;">120 Quizzes</p>
+        </div>
+        <div class="cat-item" onclick="showQuizList('Technology')">
+            <i class="fas fa-laptop-code" style="color: var(--info);"></i>
+            <h3>Technology</h3>
+            <p style="color: var(--text-muted); font-weight: 600;">100 Quizzes</p>
+        </div>
+        <div class="cat-item" onclick="showQuizList('History')">
+            <i class="fas fa-landmark" style="color: var(--warning);"></i>
+            <h3>History</h3>
+            <p style="color: var(--text-muted); font-weight: 600;">80 Quizzes</p>
+        </div>
+        <div class="cat-item" onclick="showQuizList('Sports')">
+            <i class="fas fa-football-ball" style="color: var(--danger);"></i>
+            <h3>Sports</h3>
+            <p style="color: var(--text-muted); font-weight: 600;">60 Quizzes</p>
+        </div>
+        <div class="cat-item" onclick="showQuizList('Mathematics')">
+            <i class="fas fa-calculator" style="color: #8b5cf6;"></i>
+            <h3>Mathematics</h3>
+            <p style="color: var(--text-muted); font-weight: 600;">95 Quizzes</p>
+        </div>
+    </div>
+</section>
+
+<!-- Screen 6: Listing -->
+<section id="view-listing" class="screen">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3.5rem;">
+        <h2 id="listing-title" style="font-size: 2.5rem; font-weight: 800;">Category Quizzes</h2>
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search in this category...">
+        </div>
+    </div>
+    <div id="q-list-container">
+        <div class="q-list-item">
+            <div style="display: flex; align-items: center; gap: 2rem;">
+                <i class="fas fa-globe-americas" style="font-size: 2.5rem; color: var(--primary);"></i>
+                <div>
+                    <h4 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 5px;">General Knowledge Master Class</h4>
+                    <p style="font-size: 0.95rem; color: var(--text-muted); font-weight: 600;">15 Questions • 10 Minutes</p>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 3rem;">
+                <span class="badge badge-easy">Easy</span>
+                <button class="btn btn-primary" style="padding: 0.8rem 2rem;" onclick="showInstructions('General Knowledge')">Start Quiz</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Screen 7: Instructions -->
+<section id="view-instructions" class="screen">
+    <div class="quiz-card" style="max-width: 850px; margin: 0 auto; padding: 4rem;">
+        <h2 style="font-size: 2.8rem; font-weight: 800; margin-bottom: 2.5rem; text-align: center;" id="instr-title">General Knowledge Quiz</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; margin-bottom: 4rem;">
+            <div style="background: #f8fafc; padding: 2.5rem; border-radius: 24px; display: flex; align-items: center; gap: 30px; border: 1px solid var(--border);">
+                <i class="fas fa-list-ol" style="color: var(--primary); font-size: 2.2rem;"></i>
+                <div><p style="font-size: 1rem; color: var(--text-muted); font-weight: 700; margin-bottom: 5px;">Total Questions</p><b style="font-size: 1.6rem;">5 Questions</b></div>
+            </div>
+            <div style="background: #f8fafc; padding: 2.5rem; border-radius: 24px; display: flex; align-items: center; gap: 30px; border: 1px solid var(--border);">
+                <i class="fas fa-clock" style="color: var(--primary); font-size: 2.2rem;"></i>
+                <div><p style="font-size: 1rem; color: var(--text-muted); font-weight: 700; margin-bottom: 5px;">Time Limit</p><b style="font-size: 1.6rem;">10 Minutes</b></div>
+            </div>
+            <div style="background: #f8fafc; padding: 2.5rem; border-radius: 24px; display: flex; align-items: center; gap: 30px; border: 1px solid var(--border);">
+                <i class="fas fa-star" style="color: var(--primary); font-size: 2.2rem;"></i>
+                <div><p style="font-size: 1rem; color: var(--text-muted); font-weight: 700; margin-bottom: 5px;">Passing Score</p><b style="font-size: 1.6rem;">80%</b></div>
+            </div>
+            <div style="background: #f8fafc; padding: 2.5rem; border-radius: 24px; display: flex; align-items: center; gap: 30px; border: 1px solid var(--border);">
+                <i class="fas fa-trophy" style="color: var(--primary); font-size: 2.2rem;"></i>
+                <div><p style="font-size: 1rem; color: var(--text-muted); font-weight: 700; margin-bottom: 5px;">Total Points</p><b style="font-size: 1.6rem;">100 Points</b></div>
+            </div>
+        </div>
+        <h3 style="margin-bottom: 2rem; font-size: 1.6rem; font-weight: 800; color: #1e1b4b;">Quiz Instructions:</h3>
+        <ul style="list-style-position: inside; color: var(--text-muted); line-height: 2.8; margin-bottom: 6rem; font-size: 1.25rem; font-weight: 600;">
+            <li>Read each question thoroughly before choosing an answer.</li>
+            <li>Once you select an answer, you can change it before clicking "Next".</li>
+            <li>The final results will be calculated immediately after the last question.</li>
+            <li>The timer starts once you click the button below.</li>
+        </ul>
+        <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 1.8rem; font-size: 1.5rem; border-radius: 24px;" onclick="startActualQuiz()">Start Quiz Now</button>
+    </div>
+</section>
+
+<!-- Screen 8: Quiz UI -->
+<section id="view-quiz" class="screen">
+    <div class="quiz-card">
+        <div class="quiz-header">
+            <div><h3 id="active-cat-name" style="font-size: 1.6rem; font-weight: 800; color: var(--primary);">General Knowledge Quiz</h3></div>
+            <div class="timer">
+                <i class="far fa-clock"></i> <span id="clock-display">09:35</span>
+            </div>
+            <div style="font-weight: 800; font-size: 1.3rem; color: var(--text-main);">
+                Question <span id="q-idx-curr" style="color: var(--primary);">1</span> of <span id="q-idx-total">5</span>
+            </div>
+        </div>
+
+        <div id="quiz-area">
+            <h2 class="q-text" id="q-text-body" style="margin-top: 1rem;">Which is the largest planet in our Solar System?</h2>
+            <div class="options-container" id="opts-container" style="margin-top: 3rem;">
+                <div class="opt-box" onclick="selectAnswer('a', this)"><input type="radio" name="answer" id="o-a"> <span id="label-a">Jupiter</span></div>
+                <div class="opt-box" onclick="selectAnswer('b', this)"><input type="radio" name="answer" id="o-b"> <span id="label-b">Mars</span></div>
+                <div class="opt-box" onclick="selectAnswer('c', this)"><input type="radio" name="answer" id="o-c"> <span id="label-c">Earth</span></div>
+                <div class="opt-box" onclick="selectAnswer('d', this)"><input type="radio" name="answer" id="o-d"> <span id="label-d">Saturn</span></div>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; margin-top: 5rem;">
+            <button class="btn btn-outline" style="padding: 1.1rem 3rem; font-size: 1.1rem;" onclick="goPrev()"><i class="fas fa-arrow-left"></i> Previous</button>
+            <button class="btn btn-outline" style="color: var(--warning); border-color: var(--warning); padding: 1.1rem 2.5rem; font-size: 1.1rem;"><i class="far fa-bookmark"></i> Mark for Review</button>
+            <button class="btn btn-primary" id="btn-next-step" style="padding: 1.1rem 4rem; font-size: 1.1rem;" onclick="goNext()">Next <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </div>
+</section>
+
+<!-- Screen 9: Results -->
+<section id="view-result" class="screen">
+    <div class="res-container">
+        <i class="fas fa-check-circle" style="font-size: 6rem; color: var(--success); margin-bottom: 2rem;"></i>
+        <h2 style="font-size: 3.5rem; color: var(--success); font-weight: 800; margin-bottom: 0.8rem;">Quiz Completed!</h2>
+        <p style="color: var(--text-muted); font-size: 1.5rem; font-weight: 700;">Incredible performance, John!</p>
+
+        <div class="score-circle">
+            <h2 id="res-percentage">85%</h2>
+            <p>Your Final Score</p>
+        </div>
+
+        <div class="res-stats-grid">
+            <div class="res-stat">
+                <span id="res-score-val">85 / 100</span>
+                <label>Points</label>
+            </div>
+            <div class="res-stat">
+                <span id="res-correct-val">4 / 5</span>
+                <label>Correct</label>
+            </div>
+            <div class="res-stat">
+                <span>07:45</span>
+                <label>Time Taken</label>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 2rem; justify-content: center; margin-top: 3rem;">
+            <button class="btn btn-primary" style="padding: 1.5rem 4.5rem; font-size: 1.25rem; border-radius: 20px;" onclick="showView('categories')">Review Answers</button>
+            <button class="btn btn-outline" style="padding: 1.5rem 4.5rem; font-size: 1.25rem; border-radius: 20px;" onclick="showView('landing')">Back to Home</button>
+        </div>
+    </div>
+</section>
+
+<!-- Screen 10: Leaderboard -->
+<section id="view-leaderboard" class="screen">
+    <div style="text-align: center; margin-bottom: 5rem;">
+        <h2 style="font-size: 4rem; font-weight: 800; margin-bottom: 1rem; color: #1e1b4b;">Leaderboard</h2>
+        <p style="color: var(--text-muted); font-size: 1.4rem; font-weight: 600;">Meet the top performers of this month</p>
+    </div>
+    <div class="l-card">
+        <table class="l-table">
+            <thead>
+                <tr>
+                    <th style="width: 140px; text-align: center;">Rank</th>
+                    <th>Learner</th>
+                    <th>Average Score</th>
+                    <th>Total Points</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="text-align: center;"><span style="color: var(--warning); font-size: 1.8rem; font-weight: 800;">1</span></td>
+                    <td><div class="u-cell"><img src="https://i.pravatar.cc/150?u=1"> Alice Johnson</div></td>
+                    <td>95%</td>
+                    <td>25,400</td>
+                    <td><span class="badge badge-easy">Top Tier</span></td>
+                </tr>
+                <tr>
+                    <td style="text-align: center;"><span style="color: #94a3b8; font-size: 1.8rem; font-weight: 800;">2</span></td>
+                    <td><div class="u-cell"><img src="https://i.pravatar.cc/150?u=2"> Brian Smith</div></td>
+                    <td>92%</td>
+                    <td>23,100</td>
+                    <td><span class="badge badge-easy">Top Tier</span></td>
+                </tr>
+                <tr>
+                    <td style="text-align: center;"><span style="color: #b45309; font-size: 1.8rem; font-weight: 800;">3</span></td>
+                    <td><div class="u-cell"><img src="https://i.pravatar.cc/150?u=3"> Charlie Brown</div></td>
+                    <td>88%</td>
+                    <td>21,950</td>
+                    <td><span class="badge badge-easy">Top Tier</span></td>
+                </tr>
+                <tr style="background: #f5f3ff;">
+                    <td style="text-align: center;"><span style="font-size: 1.8rem; font-weight: 800;">4</span></td>
+                    <td><div class="u-cell"><img src="https://i.pravatar.cc/150?u=john"> <b>John Doe (You)</b></div></td>
+                    <td>85%</td>
+                    <td>20,000</td>
+                    <td><span class="badge badge-easy">Active</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script>
+    const quizData = [
+        { q: "What does HTML stand for?", a: "Hyper Text Markup Language", b: "High Text Machine Language", c: "Hyper Transfer Markup Language", d: "Home Tool Markup Language", correct: "a" },
+        { q: "Which language is used for styling web pages?", a: "Python", b: "HTML", c: "CSS", d: "Java", correct: "c" },
+        { q: "Which language is used for web interaction?", a: "JavaScript", b: "C", c: "SQL", d: "PHP", correct: "a" },
+        { q: "Which database is commonly used with websites?", a: "MS Paint", b: "MySQL", c: "Chrome", d: "Notepad", correct: "b" },
+        { q: "What is the largest planet in our Solar System?", a: "Earth", b: "Mars", c: "Jupiter", d: "Saturn", correct: "c" }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let activeCat = "";
+
+    function showView(viewId) {
+        // Hide all screens
+        document.querySelectorAll('.screen').forEach(v => v.classList.remove('active'));
+        // Show target screen
+        const target = document.getElementById('view-' + viewId);
+        if (target) target.classList.add('active');
+
+        // Update Nav Link active state
+        document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+        const navIdMap = { landing: 'n-landing', categories: 'n-categories', leaderboard: 'n-leaderboard' };
+        const navId = navIdMap[viewId];
+        if (navId) document.getElementById(navId).classList.add('active');
+
+        window.scrollTo(0, 0);
+    }
+
+    function mockLogin() {
+        document.getElementById('auth-nav').style.display = 'none';
+        document.getElementById('user-nav').style.display = 'flex';
+        showView('dashboard');
+    }
+
+    function logoutUser() {
+        document.getElementById('auth-nav').style.display = 'flex';
+        document.getElementById('user-nav').style.display = 'none';
+        showView('landing');
+    }
+
+    function handleAuth() { mockLogin(); }
+
+    function showQuizList(cat) {
+        activeCat = cat;
+        document.getElementById('listing-title').innerText = cat + " Quizzes";
+        showView('listing');
+    }
+
+    function showInstructions(cat) {
+        activeCat = cat;
+        document.getElementById('instr-title').innerText = cat + " Quiz";
+        showView('instructions');
+    }
+
+    function startQuiz(cat) {
+        showInstructions(cat);
+    }
+
+    function startActualQuiz() {
+        currentIdx = 0;
+        score = 0;
+        document.getElementById('active-cat-name').innerText = activeCat + " Quiz";
+        showView('quiz');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const d = quizData[currentIdx];
+        document.getElementById('q-text-body').innerText = d.q;
+        document.getElementById('label-a').innerText = d.a;
+        document.getElementById('label-b').innerText = d.b;
+        document.getElementById('label-c').innerText = d.c;
+        document.getElementById('label-d').innerText = d.d;
+
+        document.getElementById('q-idx-curr').innerText = currentIdx + 1;
+        document.getElementById('q-idx-total').innerText = quizData.length;
+
+        // Reset selections
+        document.querySelectorAll('.opt-box').forEach(box => {
+            box.classList.remove('selected');
+            box.querySelector('input').checked = false;
+        });
+
+        const nextBtn = document.getElementById('btn-next-action');
+        if (currentIdx === quizData.length - 1) {
+            nextBtn.innerHTML = 'Finish Quiz <i class="fas fa-check"></i>';
+        } else {
+            nextBtn.innerHTML = 'Next <i class="fas fa-arrow-right"></i>';
+        }
+    }
+
+    function selectAnswer(val, element) {
+        document.querySelectorAll('.opt-box').forEach(box => box.classList.remove('selected'));
+        element.classList.add('selected');
+        element.querySelector('input').checked = true;
+    }
+
+    function goNext() {
+        const selected = document.querySelector('input[name="answer"]:checked');
+        if (!selected) {
+            alert("Please select an answer to continue!");
+            return;
+        }
+
+        const ans = selected.id.replace('o-', '');
+        if (ans === quizData[currentIdx].correct) {
+            score++;
+        }
+
+        currentIdx++;
+        if (currentIdx < quizData.length) {
+            loadQuestion();
+        } else {
+            finishQuiz();
+        }
+    }
+
+    function goPrev() {
+        if (currentIdx > 0) {
+            currentIdx--;
+            loadQuestion();
+        }
+    }
+
+    function finishQuiz() {
+        const pct = Math.round((score / quizData.length) * 100);
+        document.getElementById('res-percentage').innerText = pct + "%";
+        document.getElementById('res-score-val').innerText = (score * 20) + " / 100";
+        document.getElementById('res-correct-val').innerText = score + " / " + quizData.length;
+        showView('result');
+    }
+
+    window.onload = () => showView('landing');
+</script>
+
+</body>
+</html>
